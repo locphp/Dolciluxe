@@ -15,6 +15,17 @@ function App() {
   const dispatch = useDispatch();
 
   useEffect(() => {
+    const googleLoginStatus = new URLSearchParams(window.location.search).get('googleLogin');
+    if (googleLoginStatus) {
+      if (googleLoginStatus === 'success') {
+        localStorage.setItem('login_type', 'google');
+        localStorage.removeItem('loggedOut');
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.delete('googleLogin');
+      window.history.replaceState({}, '', url);
+    }
+
     const hasSynced = sessionStorage.getItem('googleSynced');
     const isLoggedOut = localStorage.getItem('loggedOut');
     const loginType = localStorage.getItem('login_type');

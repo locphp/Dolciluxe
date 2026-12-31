@@ -8,16 +8,20 @@ passport.use(new GoogleStrategy({
     callbackURL: process.env.GOOGLE_CALLBACK_URL,
 }, async (accessToken, refreshToken, profile, done) => {
     try {
-        let user = await User.findOne({ googleId: profile.id });
+        const email = profile.emails?.[0]?.value?.toLowerCase();
+        if (!email) return done(new Error('Google profile does not contain an email'), null);
+
+        let user = await User.findOne({
+            $or: [{ googleId: profile.id }, { email }]
+        });
 
         if (!user) {
-            user = await User.create({
-                name: profile.displayName,
-                email: profile.emails[0].value,
-                googleId: profile.id,
-                avatar: profile.photos[0].value,
-            });
+            user = new User({ name: profile.displayName, email });
         }
+
+        user.googleId = profile.id;
+        user.avatar = profile.photos?.[0]?.value || user.avatar;
+        await user.save();
 
         return done(null, user);
     } catch (err) {

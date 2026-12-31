@@ -65,11 +65,14 @@ exports.refreshToken = async (req, res) => {
 // Google Auth Callback
 exports.googleCallback = async (req, res) => {
     try {
-        const response = await authService.loginWithGoogle(req.user);
-        req.session.user = response.data;
-        res.redirect(`${process.env.CLIENT_URL}/`);
+        if (!req.user) {
+            return res.redirect(`${process.env.CLIENT_URL}/?googleLogin=failed`);
+        }
+
+        req.session.user = req.user;
+        res.redirect(`${process.env.CLIENT_URL}/?googleLogin=success`);
     } catch (error) {
-        res.redirect(`${process.env.CLIENT_URL}/login-failed`);
+        res.redirect(`${process.env.CLIENT_URL}/?googleLogin=failed`);
     }
 };
 
