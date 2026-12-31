@@ -79,8 +79,8 @@ exports.updateUser = async (userId, updateData) => {
         const updatedUser = await User.findByIdAndUpdate(
             userId,
             { ...updateData, updatedAt: Date.now() },
-            { new: true }
-        ).select('-password');
+            { new: true, runValidators: true }
+        ).select('-password -resetPasswordToken -resetPasswordExpire');
 
         if (!updatedUser) {
             throw new Error("User not found!");

@@ -47,23 +47,33 @@ exports.getUserById = async (req, res) => {
 };
 
 // Update user information (User or Admin)
-exports.updateUser = async (req, res) => {
+exports.updateCurrentUser = async (req, res) => {
+    const { name, phone } = req.body;
+    const updates = {};
+
+    if (name !== undefined) {
+        if (typeof name !== 'string' || !name.trim() || name.trim().length > 100) {
+            return res.status(400).json({ code: 400, message: 'Invalid name' });
+        }
+        updates.name = name.trim();
+    }
+
+    if (phone !== undefined) {
+        if (typeof phone !== 'string' || (phone !== '' && !/^(0|\+84)\d{9}$/.test(phone))) {
+            return res.status(400).json({ code: 400, message: 'Invalid phone number' });
+        }
+        updates.phone = phone;
+    }
+
     try {
-        const { name, phone, email } = req.body;
-        const updatedUser = await userService.updateUser(req.params.id, { name, phone, email });
-        res.status(200).json({
-            code: 200,
-            message: "User updated successfully!",
-            data: updatedUser
-        });
+        const updatedUser = await userService.updateUser(req.user.id, updates);
+        res.status(200).json({ code: 200, message: 'User updated successfully!', data: updatedUser });
     } catch (error) {
-        res.status(500).json({
-            code: 500,
-            message: "Server error!",
-            data: error.message
-        });
+        console.error('updateCurrentUser error:', error);
+        res.status(500).json({ code: 500, message: 'Server error!' });
     }
 };
+
 exports.updatePassword = async (req, res) => {
     try {
         const { currentPassword, newPassword, confirmPassword } = req.body;
