@@ -6,6 +6,7 @@ import { AddToCartContext } from '~/components/Layouts/DefaultLayout';
 import { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { addCartItem, fetchCart } from '~/redux/cartSlice';
+import { createProductSlug } from '~/utils/slug';
 
 const { Meta } = AntdCard;
 
@@ -14,6 +15,7 @@ function Card({ image_link, product_name, description, price, index, id, categor
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const user = useSelector((state) => state.auth.login.currentUser);
+  const productSlug = cake?.slug || createProductSlug(product_name);
 
   const handleAddToCart = async (cake) => {
     if (!user) {
@@ -45,7 +47,7 @@ function Card({ image_link, product_name, description, price, index, id, categor
         transform: 'scale(0.9)',
       }}
       cover={
-        <Link to={`/detailed/${id}`} state={{ categoryName }}>
+        <Link to={`/detailed/${productSlug}`} state={{ categoryName }}>
           <img
             alt={product_name}
             src={image_link}
@@ -75,7 +77,7 @@ function Card({ image_link, product_name, description, price, index, id, categor
               Giá: {Number(price).toLocaleString('vi-VN')}₫
             </span>
             <div className="flex flex-col sm:flex-row gap-2">
-              <Link to={`/detailed/${id}`} state={{ categoryName }} className="w-full sm:w-auto">
+              <Link to={`/detailed/${productSlug}`} state={{ categoryName }} className="w-full sm:w-auto">
                 <Button type="text" icon={<EyeOutlined />} className="w-full sm:w-auto">
                   Xem chi tiết
                 </Button>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Table, Image, Typography, InputNumber, Popconfirm, Button, Empty } from 'antd';
 import { useNavigate } from 'react-router-dom';
+import { createProductSlug } from '~/utils/slug';
 
 const { Text } = Typography;
 
@@ -32,7 +33,7 @@ const CartTable = ({ dataSource, rowSelection, onQuantityChange, onRemoveItem })
                     <Image src={text.image} width={50} height={50} alt={text.name} />
                     <Text
                         style={{ cursor: 'pointer' }}
-                        onClick={() => navigate(`/detailed/${record.key}`)}
+                        onClick={() => navigate(`/detailed/${createProductSlug(text.name)}`)}
                     >
                         {text.name}
                     </Text>

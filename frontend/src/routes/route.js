@@ -36,7 +36,7 @@ const publicRoute = [
   { path: "/category", component: Category },
   { path: "/auth", component: Auth },
   { path: "/policy", component: Policy },
-  { path: "/detailed/:id", component: DetailedCake },
+  { path: "/detailed/:slug", component: DetailedCake },
   { path: "/condition", component: Condition },
   // { path: "/admin/login", component: AdminLogin, layout: null },
   { path: "/payment", component: Payment },

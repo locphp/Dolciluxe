@@ -1,6 +1,17 @@
 const Product = require('../models/product.model');
 const ProductType = require('../models/productType.model');
 
+const createSlug = (value = '') =>
+    value
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+
 // Get all products
 const getAllProductsService = async () => {
     return await Product.find({ isDeleted: false })
@@ -13,10 +24,21 @@ const getDeletedProductsService = async () => {
         .populate({ path: 'productType', select: '_id typeName' });
 };
 
-// Get a product by ID
-const getProductByIdService = async (id) => {
-    return await Product.findById(id)
+// Get a product by ID or product-name slug
+const getProductByIdService = async (identifier) => {
+    if (/^[0-9a-fA-F]{24}$/.test(identifier)) {
+        const productById = await Product.findById(identifier)
+            .populate({ path: 'productType', select: '_id typeName' });
+        if (productById) return productById;
+    }
+
+    const productBySlug = await Product.findOne({ slug: identifier })
         .populate({ path: 'productType', select: '_id typeName' });
+    if (productBySlug) return productBySlug;
+
+    const products = await Product.find({ isDeleted: false })
+        .populate({ path: 'productType', select: '_id typeName' });
+    return products.find((product) => createSlug(product.productName) === identifier) || null;
 };
 
 // Get products by product type
@@ -39,6 +61,9 @@ const createProductService = async (productData) => {
 
 // Update a product
 const updateProductService = async (id, productData) => {
+    if (productData.productName) {
+        productData.slug = createSlug(productData.productName);
+    }
     return await Product.findByIdAndUpdate(id, productData, { new: true })
         .populate({ path: 'productType', select: '_id typeName' });
 };

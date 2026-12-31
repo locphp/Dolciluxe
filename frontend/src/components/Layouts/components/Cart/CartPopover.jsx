@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Badge, Popover, List, Avatar, Button, Typography, Spin } from 'antd';
 import { Cart } from '~/assets/icons';
 import { useNavigate } from 'react-router-dom';
+import { createProductSlug } from '~/utils/slug';
 import { useDispatch, useSelector } from 'react-redux';
 import {
     fetchCart,
@@ -66,7 +67,7 @@ const CartPopover = () => {
                         locale={{ emptyText: 'Giỏ hàng trống' }}
                         renderItem={(item) => (
                             <div
-                                onClick={() => navigate(`/detailed/${item.product._id}`)}
+                                onClick={() => navigate(`/detailed/${item.product.slug || createProductSlug(item.product.productName)}`)}
                                 style={{
                                     padding: '8px 12px',
                                     borderRadius: 8,

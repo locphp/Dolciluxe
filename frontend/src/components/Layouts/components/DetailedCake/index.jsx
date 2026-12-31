@@ -11,7 +11,7 @@ function DetailedCake() {
   const [alikeCake, setAlikeCake] = useState([]);
   const [quantity, setQuantity] = useState(1);
 
-  const { id } = useParams();
+  const { slug } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -21,14 +21,14 @@ function DetailedCake() {
   const { categoryName } = location.state || {};
 
   useEffect(() => {
-    if (id) {
+    if (slug) {
       fetchCakeDetail();
     }
-  }, [id]);
+  }, [slug]);
 
   const fetchCakeDetail = async () => {
     try {
-      const res = await getCakeById(id);
+      const res = await getCakeById(slug);
       const cakeData = res.data;
       setCake(cakeData);
 
