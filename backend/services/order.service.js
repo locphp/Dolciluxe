@@ -58,6 +58,7 @@ const createOrder = async (userId, { cartItemIds, addressId, paymentMethod }) =>
 const createBuyNowOrder = async (userId, { productId, quantity, addressId, paymentMethod }) => {
     // 1. Kiểm tra sản phẩm
     const product = await Product.findById(productId);
+    if (!Number.isInteger(quantity) || quantity < 1) throw new Error('Invalid quantity');
     if (!product) throw new Error('Product not found');
     // if (product.stock < quantity) throw new Error('Insufficient stock');
 
