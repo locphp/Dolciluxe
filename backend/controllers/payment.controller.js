@@ -1,5 +1,4 @@
 const paymentService = require('../services/payment.service');
-const { sendOrderConfirmationEmail } = require('../utils/sendOrderConfirmationEmail');
 
 const createPaymentUrl = async (req, res) => {
     const { orderId } = req.body;
@@ -16,7 +15,6 @@ const vnpayReturn = async (req, res) => {
         const result = await paymentService.handleReturn(req.query);
 
         if (result.success) {
-            await sendOrderConfirmationEmail(result.orderId, result.transactionId);
             return res.status(200).json({
                 success: true,
                 message: 'Payment successful',
